@@ -1,34 +1,39 @@
-﻿using System;
+using System;
 using System.IO;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 using Dreamward.Models;
 
 namespace Dreamward.Services;
 
-/// <summary>
-/// Сервис резервного копирования слотов сохранения в формат JSON (System.Text.Json)
-/// с защитой от повреждённых файлов (п. 4.2 ТЗ).
-/// </summary>
 public static class SaveBackupService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic)
     };
 
     public static bool TryExportSlotToFile(SaveSlot slot, string filePath, out string message)
     {
         try
         {
+            string? dir = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
             string json = JsonSerializer.Serialize(slot, JsonOptions);
             File.WriteAllText(filePath, json);
-            message = $"Сохранение успешно экспортировано в файл: {Path.GetFileName(filePath)}";
+            message = $"Сохранение (Слот #{slot.SlotId}) экспортировано в {Path.GetFileName(filePath)}.";
             return true;
         }
         catch (Exception ex)
         {
-            message = $"Ошибка при экспорте JSON: {ex.Message}";
+            message = $"Ошибка экспорта JSON: {ex.Message}";
             return false;
         }
     }
@@ -40,32 +45,31 @@ public static class SaveBackupService
         {
             if (!File.Exists(filePath))
             {
-                message = "Указанный файл резервной копии не найден.";
+                message = "Файл резервной копии не найден.";
                 return false;
             }
 
             string json = File.ReadAllText(filePath);
             var slot = JsonSerializer.Deserialize<SaveSlot>(json, JsonOptions);
 
-            if (slot is null || string.IsNullOrWhiteSpace(slot.LocationId) || slot.MaxHP <= 0)
+            if (slot is null || string.IsNullOrWhiteSpace(slot.LocationId) || slot.MaxHP <= 0 || slot.MaxSP <= 0)
             {
-                message = "Файл JSON имеет некорректную структуру сохранения Dreamward.";
+                message = "Файл JSON не соответствует структуре сохранения Dreamward.";
                 return false;
             }
 
             importedSlot = slot;
-            message = "Резервная копия JSON успешно проверена и импортирована!";
+            message = $"Резервная копия {Path.GetFileName(filePath)} успешно проверена и загружена!";
             return true;
         }
         catch (JsonException)
         {
-            // Требование п. 4.2 ТЗ: отсутствие аварийного завершения при импорте повреждённого файла JSON
-            message = "Ошибка импорта: файл JSON повреждён или нарушен его синтаксис. Импорт отменён.";
+            message = "Ошибка импорта: файл JSON повреждён или содержит синтаксическую ошибку. Импорт безопасно отменён.";
             return false;
         }
         catch (Exception ex)
         {
-            message = $"Непредвиденная ошибка чтения файла: {ex.Message}";
+            message = $"Ошибка чтения файла: {ex.Message}";
             return false;
         }
     }

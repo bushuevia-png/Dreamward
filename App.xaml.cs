@@ -1,9 +1,9 @@
-﻿using System.Windows;
+using System.Windows;
 
 namespace Dreamward;
 
 /// <summary>
-/// Точка входа приложения Dreamward (Somnium) с защитой от необработанных сбоев (п. 4.2 ТЗ)
+/// Точка входа приложения Dreamward (Somnium) с защитой от необработанных сбоев (п. 4.2 ТЗ).
 /// </summary>
 public partial class App : Application
 {
@@ -13,7 +13,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) =>
         {
             MessageBox.Show(
-                $"Перехвачено системное исключение: {args.Exception.Message}\nРабота приложения продолжена.",
+                $"Перехвачено системное исключение: {args.Exception.Message}\nРабота приложения безопасно продолжена.",
                 "Dreamward — Модуль надёжности (п. 4.2 ТЗ)",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

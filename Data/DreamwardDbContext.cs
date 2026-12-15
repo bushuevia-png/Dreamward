@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using Dreamward.Models;
@@ -6,9 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dreamward.Data;
 
-/// <summary>
-/// Контекст базы данных SQLite с автоматическим развёртыванием и защитой от сбоев (п. 4.2, 4.6 ТЗ)
-/// </summary>
 public class DreamwardDbContext : DbContext
 {
     public DbSet<PlayerProfile> PlayerProfiles => Set<PlayerProfile>();
@@ -24,14 +21,19 @@ public class DreamwardDbContext : DbContext
         _dbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dreamward.db");
     }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    public DreamwardDbContext(DbContextOptions<DreamwardDbContext> options) : base(options)
     {
-        optionsBuilder.UseSqlite($"Data Source={_dbPath}");
+        _dbPath = string.Empty;
     }
 
-    /// <summary>
-    /// Надёжная инициализация БД при первом запуске или отсутствии файла SQLite (п. 4.2 ТЗ)
-    /// </summary>
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlite($"Data Source={_dbPath}");
+        }
+    }
+
     public bool EnsureDatabaseInitializedSafe(out string statusMessage)
     {
         try
@@ -40,12 +42,20 @@ public class DreamwardDbContext : DbContext
 
             if (!PlayerProfiles.Any())
             {
-                PlayerProfiles.Add(new PlayerProfile { PlayerName = "Бушуев И. А. (2407г2)" });
+                PlayerProfiles.Add(new PlayerProfile { PlayerName = "Шторм" });
             }
 
             if (!SaveSlots.Any())
             {
-                SaveSlots.Add(new SaveSlot { SlotId = 1, LocationId = "WhiteNook", PlayerX = 400, PlayerY = 240 });
+                SaveSlots.Add(new SaveSlot
+                {
+                    SlotId = 1,
+                    HeroName = "Шторм",
+                    LocationId = "white_nook_1",
+                    LocationTitle = "White Nook — Белый покой",
+                    PlayerX = 420,
+                    PlayerY = 195
+                });
             }
 
             if (!PlaythroughStats.Any())
@@ -56,20 +66,21 @@ public class DreamwardDbContext : DbContext
             if (!Achievements.Any())
             {
                 Achievements.AddRange(
-                    new Achievement { Code = "FIRST_STEP", Title = "Первый шаг во сне", Description = "Исследовать локацию White Nook", IsUnlocked = true },
+                    new Achievement { Code = "FIRST_STEP", Title = "Первый шаг во сне", Description = "Очнуться в локации White Nook", IsUnlocked = true },
                     new Achievement { Code = "LOOP_WALKER", Title = "Петля Бесконечности", Description = "Бесшовно пересечь границу White Nook", IsUnlocked = false },
                     new Achievement { Code = "PEACEMAKER", Title = "Миротворец Сомниума", Description = "Пощадить противника через MERCY", IsUnlocked = false },
-                    new Achievement { Code = "PANIC_SKILL", Title = "Прорыв Паники", Description = "Применить отчаянное умение при Страхе 71–100%", IsUnlocked = false }
+                    new Achievement { Code = "PANIC_SKILL", Title = "Прорыв Паники", Description = "Применить отчаянное умение при Страхе 71–100%", IsUnlocked = false },
+                    new Achievement { Code = "SHADOW_CONQUERED", Title = "Пробуждение", Description = "Одолеть или принять Внутренний Кошмар (Shadow Self)", IsUnlocked = false }
                 );
             }
 
             SaveChanges();
-            statusMessage = "База данных SQLite (dreamward.db) успешно инициализирована.";
+            statusMessage = "БД SQLite (dreamward.db) инициализирована.";
             return true;
         }
         catch (Exception ex)
         {
-            statusMessage = $"Предупреждение СУБД (п. 4.2 ТЗ): {ex.Message}. Активирован резервный буфер в памяти.";
+            statusMessage = $"Предупреждение СУБД (п. 4.2 ТЗ): {ex.Message}. Включён безопасный режим в памяти.";
             return false;
         }
     }

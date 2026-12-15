@@ -1,21 +1,18 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Dreamward.Models;
 
-/// <summary>
-/// Диапазоны шкалы «Уровень Страха» (п. 4.1 ТЗ)
-/// </summary>
 public enum FearState
 {
-    Stable = 0,   // 0–30%: Стабильное состояние
-    Anxiety = 1,  // 31–70%: Тревога (штраф к точности базовых атак -25%)
-    Panic = 2     // 71–100%: Паника (рост входящего урона +35%, стоимости SP +40%, открытие отчаянной способности)
+    Stable = 0,   // 0–30%
+    Anxiety = 1,  // 31–70%
+    Panic = 2     // 71–100%
 }
 
-/// <summary>
-/// Категории расходных предметов инвентаря (п. 4.1 ТЗ)
-/// </summary>
 public enum ItemCategory
 {
     RestoreHP,
@@ -23,40 +20,38 @@ public enum ItemCategory
     ReduceFear
 }
 
-/// <summary>
-/// 1. Сущность профиля игрока в БД SQLite
-/// </summary>
 public class PlayerProfile
 {
     [Key]
     public int Id { get; set; }
-    public string PlayerName { get; set; } = "Бушуев И. А. (2407г2)";
+    public string PlayerName { get; set; } = "Шторм";
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }
 
-/// <summary>
-/// 2. Сущность слота сохранения в БД SQLite (п. 4.1 ТЗ)
-/// </summary>
 public class SaveSlot
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public int SlotId { get; set; }
-    public string LocationId { get; set; } = "WhiteNook";
-    public double PlayerX { get; set; } = 400;
-    public double PlayerY { get; set; } = 240;
+    public string HeroName { get; set; } = "Шторм";
+    public string LocationId { get; set; } = "white_nook_1";
+    public string LocationTitle { get; set; } = "White Nook — Белый покой";
+    public double PlayerX { get; set; } = 420;
+    public double PlayerY { get; set; } = 195;
     public int CurrentHP { get; set; } = 100;
     public int MaxHP { get; set; } = 100;
     public int CurrentSP { get; set; } = 60;
     public int MaxSP { get; set; } = 60;
-    public int FearLevel { get; set; } = 10;
+    public int FearLevel { get; set; } = 0;
     public string InventoryJson { get; set; } = "[]";
-    public string StoryFlagsJson { get; set; } = "{}";
+    public string StoryFlagsJson { get; set; } = "[]";
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+    [JsonIgnore]
+    public string SummaryLine =>
+        $"Слот #{SlotId} [{HeroName}] | {LocationTitle} | HP {CurrentHP}/{MaxHP} | SP {CurrentSP}/{MaxSP} | Страх {FearLevel}% | {UpdatedAt:dd.MM HH:mm}";
 }
 
-/// <summary>
-/// 3. Сущность статистики прохождений
-/// </summary>
 public class PlaythroughStats
 {
     [Key]
@@ -67,9 +62,6 @@ public class PlaythroughStats
     public int PeakFearLevel { get; set; }
 }
 
-/// <summary>
-/// 4. Сущность системы достижений
-/// </summary>
 public class Achievement
 {
     [Key]
@@ -77,11 +69,11 @@ public class Achievement
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public bool IsUnlocked { get; set; }
+
+    [JsonIgnore]
+    public string StatusMarker => IsUnlocked ? "[★]" : "[ ]";
 }
 
-/// <summary>
-/// 5. Сущность таблицы рекордов
-/// </summary>
 public class HighScoreRecord
 {
     [Key]
@@ -92,14 +84,27 @@ public class HighScoreRecord
     public DateTime AchievedAt { get; set; } = DateTime.Now;
 }
 
-/// <summary>
-/// Модель расходного предмета инвентаря
-/// </summary>
-public class InventoryItem
+public partial class InventoryItem : ObservableObject
 {
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
     public ItemCategory Category { get; set; }
     public int EffectValue { get; set; }
-    public int Quantity { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayTitle))]
+    private int _quantity = 1;
+
+    [JsonIgnore]
+    public string EffectBadge => Category switch
+    {
+        ItemCategory.RestoreHP => $"+{EffectValue} HP",
+        ItemCategory.RestoreSP => $"+{EffectValue} SP",
+        ItemCategory.ReduceFear => $"-{EffectValue}% FEAR",
+        _ => string.Empty
+    };
+
+    [JsonIgnore]
+    public string DisplayTitle => $"{Name} (x{Quantity}) [{EffectBadge}]";
 }

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -14,9 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Архитектурный каркас MVVM по п. 4.5 ТЗ -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
-    <!-- Локальная реляционная СУБД SQLite и ORM EF Core по п. 4.1 и 4.5 ТЗ -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
       <PrivateAssets>all</PrivateAssets>
