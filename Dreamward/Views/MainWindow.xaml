@@ -1,0 +1,803 @@
+<Window x:Class="Dreamward.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:Dreamward.Models"
+        xmlns:conv="clr-namespace:Dreamward.Converters"
+        Title="Dreamward (Somnium)"
+        Width="1280" Height="720" MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#000000" Foreground="#FFFFFF"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewKeyUp="Window_PreviewKeyUp"
+        Focusable="True">
+
+    <Window.Resources>
+        <conv:FearStateToColorConverter x:Key="FearStateToColorConverter"/>
+        <conv:ProgressBarWidthConverter x:Key="ProgressBarWidthConverter"/>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
+        <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis"/>
+        <conv:EnumEqualsToVisibilityConverter x:Key="EnumEqualsToVis"/>
+        <conv:BoolToMercyBorderBrushConverter x:Key="MercyBorderBrush"/>
+        <conv:SpriteKeyToImageConverter x:Key="SpriteToImg"/>
+        <conv:SimpleSpriteKeyConverter x:Key="SimpleSpriteToImg"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <FontFamily x:Key="PixelFont">Consolas, Courier New</FontFamily>
+
+        <Style x:Key="UTActionButton" TargetType="Button">
+            <EventSetter Event="MouseEnter" Handler="Button_MouseEnter"/>
+            <EventSetter Event="Click" Handler="Button_Click"/>
+            <Setter Property="Background" Value="#000000"/>
+            <Setter Property="Foreground" Value="#FF8800"/>
+            <Setter Property="BorderBrush" Value="#FF8800"/>
+            <Setter Property="BorderThickness" Value="3"/>
+            <Setter Property="FontFamily" Value="{StaticResource PixelFont}"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#FFFF00"/>
+                    <Setter Property="BorderBrush" Value="#FFFF00"/>
+                    <Setter Property="Background" Value="#1C1800"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#FFFF00"/>
+                    <Setter Property="Foreground" Value="#000000"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="#555555"/>
+                    <Setter Property="BorderBrush" Value="#555555"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="UTMenuButton" TargetType="Button" BasedOn="{StaticResource UTActionButton}">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
+
+        <Style x:Key="UTStartChoiceButton" TargetType="Button">
+            <EventSetter Event="MouseEnter" Handler="Button_MouseEnter"/>
+            <EventSetter Event="Click" Handler="Button_Click"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="{StaticResource PixelFont}"/>
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="4,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#FFFF00"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- ЭКРАН 1: СТАРТОВОЕ МЕНЮ -->
+        <Grid Background="#000000"
+              Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=StartMenu}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="590">
+                <TextBlock Text="--- Инструкция ---" FontFamily="{StaticResource PixelFont}"
+                           FontSize="28" FontWeight="Bold" Foreground="#FFFFFF"
+                           HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+                <TextBlock Text="[WASD / Стрелки] — Перемещение (Shift — бег)" FontFamily="{StaticResource PixelFont}"
+                           FontSize="20" Foreground="#CCCCCC" Margin="20,0,0,12"/>
+                <TextBlock Text="[E / ENTER] — Взаимодействие и пропуск текста" FontFamily="{StaticResource PixelFont}"
+                           FontSize="20" Foreground="#CCCCCC" Margin="20,0,0,12"/>
+                <TextBlock Text="[C / TAB] — Меню, инвентарь и статус" FontFamily="{StaticResource PixelFont}"
+                           FontSize="20" Foreground="#CCCCCC" Margin="20,0,0,12"/>
+                <TextBlock Text="[F4] — Полноэкранный режим" FontFamily="{StaticResource PixelFont}"
+                           FontSize="20" Foreground="#CCCCCC" Margin="20,0,0,12"/>
+                <TextBlock Text="[Зажать ESC] — Выход из игры" FontFamily="{StaticResource PixelFont}"
+                           FontSize="20" Foreground="#CCCCCC" Margin="20,0,0,12"/>
+                <TextBlock Text="Когда HP падает до 0 — вы проигрываете." FontFamily="{StaticResource PixelFont}"
+                           FontSize="20" Foreground="#CCCCCC" Margin="20,0,0,38"/>
+
+                <Button Content="Начало игры" Command="{Binding OpenNamePromptCommand}"
+                        Style="{StaticResource UTStartChoiceButton}" Foreground="#FFFF00" Margin="20,0,0,8"/>
+                <Button Content="Продолжить" Command="{Binding ContinueFromMenuCommand}"
+                        Style="{StaticResource UTStartChoiceButton}" Margin="20,0,0,8"/>
+                <Button Content="Статистика" Command="{Binding OpenStatsCommand}"
+                        Style="{StaticResource UTStartChoiceButton}" Margin="20,0,0,8"/>
+                <Button Content="Настройки" Command="{Binding OpenSettingsCommand}"
+                        Style="{StaticResource UTStartChoiceButton}" Margin="20,0,0,8"/>
+            </StackPanel>
+
+            <TextBlock x:Name="HoldEscTextBlock" Text="Выход..." Visibility="Collapsed"
+                       FontFamily="{StaticResource PixelFont}" FontSize="20" FontWeight="Bold"
+                       Foreground="#FFFF00" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="24,18,0,0"/>
+
+            <TextBlock Text="DREAMWARD (SOMNIUM) V1.0  (C) БУШУЕВ И. А., ГРУППА 2407Г2"
+                       FontFamily="{StaticResource PixelFont}" FontSize="13" Foreground="#666666"
+                       VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,18"/>
+        </Grid>
+
+        <!-- ЭКРАН 2: ВВОД ИМЕНИ ГЕРОЯ -->
+        <Grid Background="#000000"
+              Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=NameInput}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="540">
+                <TextBlock Text="Как зовут твоего героя?" FontFamily="{StaticResource PixelFont}"
+                           FontSize="28" FontWeight="Bold" Foreground="#FFFFFF"
+                           HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+                <Border BorderBrush="#FFFFFF" BorderThickness="3" Background="#08080C" Padding="14,10" Margin="0,0,0,32">
+                    <TextBox x:Name="HeroNameTextBox"
+                             Text="{Binding HeroNameInput, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="18"
+                             FontFamily="{StaticResource PixelFont}" FontSize="28" FontWeight="Bold"
+                             Foreground="#FFFF00" Background="Transparent" BorderThickness="0"
+                             CaretBrush="#FFFF00" HorizontalContentAlignment="Center"/>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="Начать сон [ENTER]" Command="{Binding ConfirmHeroNameAndStartCommand}"
+                            Style="{StaticResource UTStartChoiceButton}" Foreground="#FFFF00" Margin="0,0,48,0"/>
+                    <Button Content="Назад [ESC]" Command="{Binding BackToStartMenuCommand}"
+                            Style="{StaticResource UTStartChoiceButton}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- ЭКРАН 3: НАСТРОЙКИ -->
+        <Grid Background="#000000"
+              Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Settings}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="640">
+                <TextBlock Text="--- Настройки ---" FontFamily="{StaticResource PixelFont}"
+                           FontSize="28" FontWeight="Bold" Foreground="#FFFFFF"
+                           HorizontalAlignment="Center" Margin="0,0,0,36"/>
+
+                <Button Command="{Binding CycleDifficultyCommand}" Style="{StaticResource UTStartChoiceButton}" Margin="0,0,0,16">
+                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="22">
+                        <Run Text="Сложность снов: " Foreground="#FFFFFF"/>
+                        <Run Text="{Binding DifficultyLabel, Mode=OneWay}" Foreground="#FFFF00"/>
+                    </TextBlock>
+                </Button>
+
+                <Button Command="{Binding ToggleTypewriterCommand}" Style="{StaticResource UTStartChoiceButton}" Margin="0,0,0,16">
+                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="22">
+                        <Run Text="Вывод диалогов: " Foreground="#FFFFFF"/>
+                        <Run Text="{Binding TypewriterLabel, Mode=OneWay}" Foreground="#00FFFF"/>
+                    </TextBlock>
+                </Button>
+
+                <Button Command="{Binding ToggleFullscreenCommand}" Style="{StaticResource UTStartChoiceButton}" Margin="0,0,0,22">
+                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="22">
+                        <Run Text="Режим экрана: " Foreground="#FFFFFF"/>
+                        <Run Text="{Binding FullscreenLabel, Mode=OneWay}" Foreground="#00FF66"/>
+                    </TextBlock>
+                </Button>
+
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,14" VerticalAlignment="Center">
+                    <TextBlock Text="Громкость музыки: " FontFamily="{StaticResource PixelFont}" FontSize="22" Foreground="#FFFFFF" Width="260" VerticalAlignment="Center"/>
+                    <Button Content="-" Command="{Binding AdjustMusicVolumeCommand}" CommandParameter="-10" Style="{StaticResource UTMenuButton}" Width="40" Margin="0,0,10,0"/>
+                    <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolumePercent, Mode=TwoWay}" Width="190" VerticalAlignment="Center" Margin="0,0,10,0" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                    <Button Content="+" Command="{Binding AdjustMusicVolumeCommand}" CommandParameter="10" Style="{StaticResource UTMenuButton}" Width="40" Margin="0,0,12,0"/>
+                    <TextBlock Text="{Binding MusicVolumeLabel}" FontFamily="{StaticResource PixelFont}" FontSize="20" Foreground="#FFFF00" Width="62" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,34" VerticalAlignment="Center">
+                    <TextBlock Text="Громкость звуков: " FontFamily="{StaticResource PixelFont}" FontSize="22" Foreground="#FFFFFF" Width="260" VerticalAlignment="Center"/>
+                    <Button Content="-" Command="{Binding AdjustSfxVolumeCommand}" CommandParameter="-10" Style="{StaticResource UTMenuButton}" Width="40" Margin="0,0,10,0"/>
+                    <Slider Minimum="0" Maximum="100" Value="{Binding SfxVolumePercent, Mode=TwoWay}" Width="190" VerticalAlignment="Center" Margin="0,0,10,0" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                    <Button Content="+" Command="{Binding AdjustSfxVolumeCommand}" CommandParameter="10" Style="{StaticResource UTMenuButton}" Width="40" Margin="0,0,12,0"/>
+                    <TextBlock Text="{Binding SfxVolumeLabel}" FontFamily="{StaticResource PixelFont}" FontSize="20" Foreground="#00FFFF" Width="62" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Button Content="&#x2190; Вернуться в меню [ESC]" Command="{Binding BackToStartMenuCommand}"
+                        Style="{StaticResource UTStartChoiceButton}" Foreground="#FFFF00"/>
+            </StackPanel>
+        </Grid>
+
+
+        <!-- ЭКРАН 3.5: СТАТИСТИКА -->
+        <Grid Background="#000000"
+              Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Stats}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="640">
+                <TextBlock Text="--- Статистика ---" FontFamily="{StaticResource PixelFont}"
+                           FontSize="28" FontWeight="Bold" Foreground="#FFFFFF"
+                           HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+                <Border BorderBrush="#FFFFFF" BorderThickness="3" Padding="24" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Stats.BattlesWon, StringFormat=* Побед в боях: {0}}"
+                                   FontFamily="{StaticResource PixelFont}" FontSize="20" Foreground="#FFFFFF" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding Stats.EnemiesSpared, StringFormat=* Пощажено (MERCY): {0}}"
+                                   FontFamily="{StaticResource PixelFont}" FontSize="20" Foreground="#FFFF00" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding Stats.ItemsUsed, StringFormat=* Использовано предметов: {0}}"
+                                   FontFamily="{StaticResource PixelFont}" FontSize="20" Foreground="#00FFFF" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding Stats.PeakFearLevel, StringFormat=* Пиковый уровень Страха: {0}%}"
+                                   FontFamily="{StaticResource PixelFont}" FontSize="20" Foreground="#FF6666"/>
+                    </StackPanel>
+                </Border>
+
+                <Border BorderBrush="#FFFFFF" BorderThickness="3" Padding="18" Margin="0,0,0,22">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="РЕКОРДЫ"
+                                   FontFamily="{StaticResource PixelFont}" FontSize="18" FontWeight="Bold"
+                                   Foreground="#00FFFF" Margin="0,0,0,10"/>
+                        <ListBox ItemsSource="{Binding HighScores}" MaxHeight="150"
+                                 Background="#08080C" BorderBrush="#444444" Foreground="#FFFFFF">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:HighScoreRecord}">
+                                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="16" Margin="2,3">
+                                        <Run Text="{Binding Score}" Foreground="#FFFF00" FontWeight="Bold"/>
+                                        <Run Text=" — "/>
+                                        <Run Text="{Binding PlayerName}"/>
+                                        <Run Text=" ("/>
+                                        <Run Text="{Binding AchievedAt, StringFormat=dd.MM HH:mm}"/>
+                                        <Run Text=")"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <Button Content="&#x2190; Вернуться в меню [ESC]" Command="{Binding BackToStartMenuCommand}"
+                        Style="{StaticResource UTStartChoiceButton}" Foreground="#FFFF00"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ЭКРАН 4: ЧИСТЫЙ ИГРОВОЙ ЭКРАН БЕЗ ЛИШНЕГО ИНТЕРФЕЙСА -->
+        <Grid x:Name="GameViewport" Background="#000000"
+              Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Playing}">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="CameraDropTransform" Y="0"/>
+            </Grid.RenderTransform>
+
+            <!-- Игровой экран масштабируется по центру -->
+            <Viewbox Stretch="Uniform" Margin="24">
+                <Border Width="880" Height="420" BorderBrush="#FFFFFF" BorderThickness="3" Background="#000000" ClipToBounds="True">
+                    <Grid>
+                        <!-- 4A. РЕЖИМ ИССЛЕДОВАНИЯ (CANVAS 880x420) -->
+                        <Grid Visibility="{Binding IsInBattle, Converter={StaticResource InverseBoolToVis}}">
+                            <Canvas x:Name="WorldCanvas" Width="880" Height="420"
+                                    Background="{Binding CurrentRoom.BackgroundHex}" ClipToBounds="True">
+
+                                <!-- Оформление пола: White Nook -->
+                                <Grid Width="880" Height="420"
+                                      Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=white_nook}">
+                                    <Border Margin="18" Background="#ECECEF" BorderBrush="#FFFFFF" BorderThickness="4"/>
+                                    <Ellipse Width="220" Height="64" Fill="#D2D4DC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <!-- Оформление пола: Paper Forest -->
+                                <Grid Width="880" Height="420"
+                                      Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=paper_forest}">
+                                    <Rectangle Width="880" Height="420">
+                                        <Rectangle.Fill>
+                                            <DrawingBrush TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute">
+                                                <DrawingBrush.Drawing>
+                                                    <GeometryDrawing Brush="#132030">
+                                                        <GeometryDrawing.Geometry>
+                                                            <RectangleGeometry Rect="0,0,32,32"/>
+                                                        </GeometryDrawing.Geometry>
+                                                        <GeometryDrawing.Pen>
+                                                            <Pen Brush="#243B55" Thickness="1"/>
+                                                        </GeometryDrawing.Pen>
+                                                    </GeometryDrawing>
+                                                </DrawingBrush.Drawing>
+                                            </DrawingBrush>
+                                        </Rectangle.Fill>
+                                    </Rectangle>
+                                    <Line X1="92" Y1="0" X2="92" Y2="420" Stroke="#882838" StrokeThickness="2"/>
+                                    <Line X1="788" Y1="0" X2="788" Y2="420" Stroke="#882838" StrokeThickness="2"/>
+                                </Grid>
+
+                                <!-- Оформление пола: Sugar Beach -->
+                                <Grid Width="880" Height="420"
+                                      Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=sugar_beach}">
+                                    <Ellipse Canvas.Left="180" Canvas.Top="170" Width="190" Height="70" Fill="#1E4B5A" Stroke="#40E8F0" StrokeThickness="2"/>
+                                    <Ellipse Canvas.Left="510" Canvas.Top="240" Width="170" Height="60" Fill="#1E4B5A" Stroke="#40E8F0" StrokeThickness="2"/>
+                                </Grid>
+
+                                <!-- Оформление пола: Toy Parking -->
+                                <Grid Width="880" Height="420"
+                                      Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=toy_parking}">
+                                    <Line X1="30" Y1="210" X2="850" Y2="210" Stroke="#D4A328" StrokeThickness="3" StrokeDashArray="10 8"/>
+                                    <Line X1="220" Y1="24" X2="220" Y2="115" Stroke="#6C7589" StrokeThickness="2"/>
+                                    <Line X1="440" Y1="24" X2="440" Y2="115" Stroke="#6C7589" StrokeThickness="2"/>
+                                    <Line X1="660" Y1="24" X2="660" Y2="115" Stroke="#6C7589" StrokeThickness="2"/>
+                                </Grid>
+
+                                <!-- Оформление пола: Shadow Castle -->
+                                <Grid Width="880" Height="420"
+                                      Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=shadow_castle}">
+                                    <Border Margin="0,155" Height="110" Background="#1D0E33" BorderBrush="#9C42F5" BorderThickness="0,3,0,3"/>
+                                </Grid>
+
+                                <!-- Индикаторы проходов -->
+                                <TextBlock Canvas.Left="14" Canvas.Top="192" Text="◀" FontSize="24" Foreground="#FFFF00" Opacity="0.7"
+                                           Visibility="{Binding HasPrevRoom, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Canvas.Left="846" Canvas.Top="192" Text="▶" FontSize="24" Foreground="#FFFF00" Opacity="0.7"
+                                           Visibility="{Binding HasNextRoom, Converter={StaticResource BoolToVis}}"/>
+
+                                <!-- Объекты, декорации и подвижные враги -->
+                                <ItemsControl ItemsSource="{Binding CurrentRoomObjects}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Canvas/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemContainerStyle>
+                                        <Style TargetType="ContentPresenter">
+                                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                        </Style>
+                                    </ItemsControl.ItemContainerStyle>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:WorldObject}">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <Border Background="#000000" BorderBrush="#FF0000" BorderThickness="2"
+                                                        Padding="5,0" HorizontalAlignment="Center" Margin="0,0,0,2"
+                                                        Visibility="{Binding IsChasing, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="!" FontFamily="{StaticResource PixelFont}" FontSize="14"
+                                                               FontWeight="Bold" Foreground="#FF0000"/>
+                                                </Border>
+
+                                                <Image Width="{Binding Width}" Height="{Binding Height}"
+                                                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                       Stretch="Uniform">
+                                                    <Image.Source>
+                                                        <MultiBinding Converter="{StaticResource SpriteToImg}">
+                                                            <Binding Path="SpriteKey"/>
+                                                            <Binding Path="FacingLeft"/>
+                                                        </MultiBinding>
+                                                    </Image.Source>
+                                                </Image>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- ГЛАВНЫЙ ГЕРОЙ (Чиби-спрайт в 4 направлениях) -->
+                                <Image Canvas.Left="{Binding PlayerX}" Canvas.Top="{Binding PlayerY}"
+                                       Width="40" Height="46"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                       Stretch="Uniform">
+                                    <Image.Source>
+                                        <MultiBinding Converter="{StaticResource SpriteToImg}">
+                                            <Binding Path="PlayerSpriteKey"/>
+                                            <Binding Path="PlayerFacingLeft"/>
+                                        </MultiBinding>
+                                    </Image.Source>
+                                </Image>
+                            </Canvas>
+
+                            <!-- Всплывающая подсказка действия [E / ENTER] -->
+                            <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,10"
+                                    Background="#DD000000" BorderBrush="#FFFF00" BorderThickness="2" Padding="10,3"
+                                    Visibility="{Binding NearbyPrompt, Converter={StaticResource StringNotEmptyToVis}}">
+                                <TextBlock Text="{Binding NearbyPrompt}" FontFamily="{StaticResource PixelFont}"
+                                           FontSize="13" FontWeight="Bold" Foreground="#FFFF00"/>
+                            </Border>
+
+                            <!-- OMORI-стиль: Баннер названия локации при первом входе (печатается по буквам) -->
+                            <Border x:Name="LocationBannerBorder"
+                                    VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,24,0,0"
+                                    Background="#CC000000" BorderBrush="#FFFFFF" BorderThickness="2" Padding="24,8"
+                                    Visibility="{Binding IsLocationBannerVisible, Converter={StaticResource BoolToVis}}">
+                                <TextBlock x:Name="LocationBannerTextBlock"
+                                           FontFamily="{StaticResource PixelFont}" FontSize="22" FontWeight="Bold"
+                                           Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- 4B. ЭКРАН ПОШАГОВОГО БОЯ (UNDERTALE BATTLE OVERLAY) -->
+                        <Grid Background="#000000" Visibility="{Binding IsInBattle, Converter={StaticResource BoolToVis}}" Margin="16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="96" Height="96" Background="#09090D"
+                                        BorderBrush="{Binding CurrentEnemy.AccentHex}" BorderThickness="3" Padding="6" Margin="0,0,14,0">
+                                    <Image Source="{Binding CurrentEnemy.SpriteKey, Converter={StaticResource SimpleSpriteToImg}}"
+                                           RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="Uniform"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CurrentEnemy.Name}" FontFamily="{StaticResource PixelFont}"
+                                               FontSize="20" FontWeight="Bold" Foreground="#FFFFFF"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="HP   " FontFamily="{StaticResource PixelFont}" FontSize="13" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                        <Border x:Name="EnemyHpBarBox" Width="260" Height="15" Background="#330000" BorderBrush="#FFFFFF" BorderThickness="2">
+                                            <Rectangle Fill="#00FF44" HorizontalAlignment="Left">
+                                                <Rectangle.Width>
+                                                    <MultiBinding Converter="{StaticResource ProgressBarWidthConverter}">
+                                                        <Binding Path="CurrentEnemy.Hp"/>
+                                                        <Binding Path="CurrentEnemy.MaxHp"/>
+                                                        <Binding ElementName="EnemyHpBarBox" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Rectangle.Width>
+                                            </Rectangle>
+                                        </Border>
+                                        <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="13" Foreground="#FFFF00" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Run Text="{Binding CurrentEnemy.Hp}"/>
+                                            <Run Text="/"/>
+                                            <Run Text="{Binding CurrentEnemy.MaxHp}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="MERCY" FontFamily="{StaticResource PixelFont}" FontSize="13" Foreground="#FFFF00" VerticalAlignment="Center"/>
+                                        <Border x:Name="EnemyMercyBarBox" Width="260" Height="12" Background="#222200" BorderBrush="#FFFF00" BorderThickness="1" Margin="6,0,0,0">
+                                            <Rectangle Fill="#FFFF00" HorizontalAlignment="Left">
+                                                <Rectangle.Width>
+                                                    <MultiBinding Converter="{StaticResource ProgressBarWidthConverter}">
+                                                        <Binding Path="CurrentEnemy.MercyProgress"/>
+                                                        <Binding Path="MaxPercent"/>
+                                                        <Binding ElementName="EnemyMercyBarBox" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Rectangle.Width>
+                                            </Rectangle>
+                                        </Border>
+                                        <TextBlock Text="{Binding CurrentEnemy.MercyProgress, StringFormat={}{0}%}"
+                                                   FontFamily="{StaticResource PixelFont}" FontSize="12" Foreground="#FFFF00" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Компактный статус игрока в углу экрана боя -->
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0" Width="155">
+                                    <TextBlock Text="{Binding HeroName}" FontFamily="{StaticResource PixelFont}" FontSize="14" FontWeight="Bold" Foreground="#FFFF00"/>
+                                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="12" Foreground="#FFFFFF" Margin="0,3,0,0">
+                                        <Run Text="HP "/>
+                                        <Run Text="{Binding CurrentHP}" Foreground="#FFFF00"/>
+                                        <Run Text="/"/>
+                                        <Run Text="{Binding MaxHP}"/>
+                                    </TextBlock>
+                                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="12" Foreground="#00FFFF">
+                                        <Run Text="SP "/>
+                                        <Run Text="{Binding CurrentSP}"/>
+                                        <Run Text="/"/>
+                                        <Run Text="{Binding MaxSP}"/>
+                                    </TextBlock>
+                                    <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="12"
+                                               Foreground="{Binding CurrentFearState, Converter={StaticResource FearStateToColorConverter}}">
+                                        <Run Text="FEAR "/>
+                                        <Run Text="{Binding FearLevel}"/>
+                                        <Run Text="%"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Grid.Row="1" Background="#000000" BorderBrush="#FFFFFF" BorderThickness="3" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                  Visibility="{Binding BattleMenuMode, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Log}">
+                                        <TextBlock Text="{Binding BattleLog}" FontFamily="{StaticResource PixelFont}"
+                                                   FontSize="16" Foreground="#FFFFFF" TextWrapping="Wrap" LineHeight="24"/>
+                                    </ScrollViewer>
+
+                                    <StackPanel Visibility="{Binding BattleMenuMode, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Act}">
+                                        <TextBlock Text="* Выберите действие:" FontFamily="{StaticResource PixelFont}"
+                                                   FontSize="14" Foreground="#FFFF00" Margin="0,0,0,8"/>
+                                        <UniformGrid Columns="2" Rows="2">
+                                            <Button Content="* Осмотреть (0 SP)" Command="{Binding InspectEnemyCommand}"
+                                                    Style="{StaticResource UTMenuButton}" Margin="4"/>
+                                            <Button Command="{Binding UseSkillCommand}" CommandParameter="CALM"
+                                                    Style="{StaticResource UTMenuButton}" Margin="4">
+                                                <TextBlock Text="{Binding CalmSkillSpCost, StringFormat=* Глубокий вдох ({0} SP)}"/>
+                                            </Button>
+                                            <Button Command="{Binding UseSkillCommand}" CommandParameter="DESPERATE"
+                                                    IsEnabled="{Binding IsDesperateSkillUnlocked}"
+                                                    Style="{StaticResource UTMenuButton}" BorderBrush="#FF3333" Foreground="#FF5555" Margin="4">
+                                                <TextBlock Text="{Binding DesperateSkillSpCost, StringFormat=* ПРОРЫВ ПАНИКИ ({0} SP)}"/>
+                                            </Button>
+                                            <Button Content="* ← Назад" Command="{Binding BackToBattleLogCommand}"
+                                                    Style="{StaticResource UTMenuButton}" Margin="4"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+
+                                    <DockPanel Visibility="{Binding BattleMenuMode, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Item}">
+                                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                            <TextBlock Text="* Выберите предмет:" FontFamily="{StaticResource PixelFont}"
+                                                       FontSize="14" Foreground="#FFFF00" VerticalAlignment="Center"/>
+                                            <Button Content="← Назад" Command="{Binding BackToBattleLogCommand}"
+                                                    Style="{StaticResource UTMenuButton}" DockPanel.Dock="Right" HorizontalAlignment="Right" Padding="8,2"/>
+                                        </DockPanel>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl ItemsSource="{Binding Inventory}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type models:InventoryItem}">
+                                                        <Button Content="{Binding DisplayTitle}"
+                                                                Command="{Binding DataContext.UseItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Style="{StaticResource UTMenuButton}" Margin="4"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </DockPanel>
+
+                                    <StackPanel Visibility="{Binding BattleMenuMode, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Mercy}">
+                                        <TextBlock Text="* Выберите исход:" FontFamily="{StaticResource PixelFont}"
+                                                   FontSize="14" Foreground="#FFFF00" Margin="0,0,0,8"/>
+                                        <UniformGrid Columns="3">
+                                            <Button Content="* ♥ ПОЩАДИТЬ" Command="{Binding SpareEnemyCommand}"
+                                                    Style="{StaticResource UTMenuButton}"
+                                                    BorderBrush="{Binding CurrentEnemy.CanBeSpared, Converter={StaticResource MercyBorderBrush}}"
+                                                    Margin="4"/>
+                                            <Button Command="{Binding RunFromBattleCommand}" Style="{StaticResource UTMenuButton}" Margin="4">
+                                                <TextBlock Text="{Binding EscapeChancePercent, StringFormat=* Сбежать ({0}%)}"/>
+                                            </Button>
+                                            <Button Content="* ← Назад" Command="{Binding BackToBattleLogCommand}"
+                                                    Style="{StaticResource UTMenuButton}" Margin="4"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <UniformGrid Grid.Row="2" Columns="4">
+                                <Button Content="⚔ ATTACK" Command="{Binding AttackCommand}" Style="{StaticResource UTActionButton}" Margin="0,0,6,0"/>
+                                <Button Content="✦ ACT / SKILL" Command="{Binding OpenActMenuCommand}" Style="{StaticResource UTActionButton}" Margin="3,0"/>
+                                <Button Content="◈ ITEM" Command="{Binding OpenItemMenuCommand}" Style="{StaticResource UTActionButton}" Margin="3,0"/>
+                                <Button Content="☮ MERCY / RUN" Command="{Binding OpenMercyMenuCommand}"
+                                        BorderBrush="{Binding CurrentEnemy.CanBeSpared, Converter={StaticResource MercyBorderBrush}}"
+                                        Style="{StaticResource UTActionButton}" Margin="6,0,0,0"/>
+                            </UniformGrid>
+                        </Grid>
+
+                        <!-- Слой затемнения переходов -->
+                        <Border x:Name="FadeOverlay" Background="#000000" Opacity="0" IsHitTestVisible="False"/>
+                    </Grid>
+                </Border>
+            </Viewbox>
+
+            <!-- ДИАЛОГОВОЕ ОКНО: появляется ТОЛЬКО когда нужно вывести текст -->
+            <Border VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                    Width="920" MinHeight="110" MaxHeight="160"
+                    Margin="0,0,0,34" Padding="22,16"
+                    Background="#F2000000" BorderBrush="#FFFFFF" BorderThickness="4"
+                    Visibility="{Binding IsDialogVisible, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <TextBlock Text="[E / ENTER]" DockPanel.Dock="Bottom" HorizontalAlignment="Right"
+                               FontFamily="{StaticResource PixelFont}" FontSize="12" Foreground="#AAAAAA" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="DialogTextBlock"
+                               FontFamily="{StaticResource PixelFont}" FontSize="20"
+                               Foreground="#FFFFFF" TextWrapping="Wrap" LineHeight="28"/>
+                </DockPanel>
+            </Border>
+
+
+            <!-- ОКНО СОХРАНЕНИЯ В СТИЛЕ UNDERTALE (Название локации + Сохранить / Вернуться) -->
+            <Border VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Width="520" Padding="28,22"
+                    Background="#F8000000" BorderBrush="#FFFFFF" BorderThickness="4"
+                    Visibility="{Binding IsSavePromptVisible, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,14">
+                        <TextBlock Text="{Binding HeroName}" FontFamily="{StaticResource PixelFont}" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF"/>
+                        <TextBlock Text="LV 1" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                   FontFamily="{StaticResource PixelFont}" FontSize="22" Foreground="#FFFFFF"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding SavePromptLocationName}"
+                               FontFamily="{StaticResource PixelFont}" FontSize="24" FontWeight="Bold"
+                               Foreground="#FFFF00" Margin="0,0,0,26"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="Сохранить" Command="{Binding ConfirmSaveFromPromptCommand}"
+                                Style="{StaticResource UTStartChoiceButton}" Foreground="#FFFF00" FontSize="22" Margin="0,0,56,0"/>
+                        <Button Content="Вернуться" Command="{Binding CancelSavePromptCommand}"
+                                Style="{StaticResource UTStartChoiceButton}" FontSize="22"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ОВЕРЛЕЙ МЕНЮ (ПО КЛАВИШЕ C ИЛИ TAB): Статус, Инвентарь и Достижения -->
+            <Border Background="#CC000000"
+                    Visibility="{Binding IsDbModalOpen, Converter={StaticResource BoolToVis}}" Padding="24">
+                <Border Background="#000000" BorderBrush="#FFFFFF" BorderThickness="3" Padding="16"
+                        Width="720" Height="460" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding HeroName, StringFormat=★ МЕНЮ — {0}}"
+                                       FontFamily="{StaticResource PixelFont}" FontSize="19" FontWeight="Bold" Foreground="#FFFF00" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                <Button Content="В ГЛАВНОЕ МЕНЮ" Command="{Binding BackToStartMenuCommand}"
+                                        Style="{StaticResource UTMenuButton}" FontSize="12" Padding="8,4" Margin="0,0,8,0"/>
+                                <Button Content="✕ ЗАКРЫТЬ [C / TAB]" Command="{Binding ToggleDbModalCommand}"
+                                        Style="{StaticResource UTMenuButton}" FontSize="12" Padding="8,4"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border DockPanel.Dock="Bottom" BorderBrush="#FFFFFF" BorderThickness="2" Background="#0A0A10" Padding="10,6" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding MenuDescriptionText}" FontFamily="{StaticResource PixelFont}"
+                                       FontSize="13" Foreground="#FFFF00" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="320"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- ЛЕВАЯ КОЛОНКА: СТАТУС И ИНВЕНТАРЬ -->
+                            <Border Grid.Column="0" BorderBrush="#FFFFFF" BorderThickness="2" Padding="12" Margin="0,0,10,0">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                        <TextBlock Text="СОСТОЯНИЕ ИГРОКА" FontFamily="{StaticResource PixelFont}"
+                                                   FontSize="13" FontWeight="Bold" Foreground="#00FFFF" Margin="0,0,0,8"/>
+
+                                        <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="13">
+                                            <Run Text="♥ HP: " Foreground="#FF3333"/>
+                                            <Run Text="{Binding CurrentHP}" Foreground="#FFFFFF" FontWeight="Bold"/>
+                                            <Run Text="/"/>
+                                            <Run Text="{Binding MaxHP}"/>
+                                        </TextBlock>
+                                        <Border x:Name="HpBarContainer" Height="10" Background="#330000" BorderBrush="#FFFFFF" BorderThickness="1" Margin="0,2,0,6">
+                                            <Rectangle Fill="#FFFF00" HorizontalAlignment="Left">
+                                                <Rectangle.Width>
+                                                    <MultiBinding Converter="{StaticResource ProgressBarWidthConverter}">
+                                                        <Binding Path="CurrentHP"/>
+                                                        <Binding Path="MaxHP"/>
+                                                        <Binding ElementName="HpBarContainer" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Rectangle.Width>
+                                            </Rectangle>
+                                        </Border>
+
+                                        <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="13">
+                                            <Run Text="✦ SP: " Foreground="#00FFFF"/>
+                                            <Run Text="{Binding CurrentSP}" Foreground="#FFFFFF" FontWeight="Bold"/>
+                                            <Run Text="/"/>
+                                            <Run Text="{Binding MaxSP}"/>
+                                        </TextBlock>
+                                        <Border x:Name="SpBarContainer" Height="10" Background="#002233" BorderBrush="#FFFFFF" BorderThickness="1" Margin="0,2,0,6">
+                                            <Rectangle Fill="#00FFFF" HorizontalAlignment="Left">
+                                                <Rectangle.Width>
+                                                    <MultiBinding Converter="{StaticResource ProgressBarWidthConverter}">
+                                                        <Binding Path="CurrentSP"/>
+                                                        <Binding Path="MaxSP"/>
+                                                        <Binding ElementName="SpBarContainer" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Rectangle.Width>
+                                            </Rectangle>
+                                        </Border>
+
+                                        <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="13">
+                                            <Run Text="☠ FEAR: " Foreground="#FFFFFF"/>
+                                            <Run Text="{Binding FearLevel}" FontWeight="Bold"
+                                                 Foreground="{Binding CurrentFearState, Converter={StaticResource FearStateToColorConverter}}"/>
+                                            <Run Text="%"/>
+                                        </TextBlock>
+                                        <Border x:Name="FearBarContainer" Height="10" Background="#1A0A1A" BorderBrush="#FFFFFF" BorderThickness="1" Margin="0,2,0,3">
+                                            <Rectangle Fill="{Binding CurrentFearState, Converter={StaticResource FearStateToColorConverter}}" HorizontalAlignment="Left">
+                                                <Rectangle.Width>
+                                                    <MultiBinding Converter="{StaticResource ProgressBarWidthConverter}">
+                                                        <Binding Path="FearLevel"/>
+                                                        <Binding Path="MaxPercent"/>
+                                                        <Binding ElementName="FearBarContainer" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Rectangle.Width>
+                                            </Rectangle>
+                                        </Border>
+                                        <TextBlock Text="{Binding FearStateTitle}" FontFamily="{StaticResource PixelFont}" FontSize="11"
+                                                   Foreground="{Binding CurrentFearState, Converter={StaticResource FearStateToColorConverter}}"/>
+                                    </StackPanel>
+
+                                    <Button DockPanel.Dock="Bottom" Content="◈ ИСПОЛЬЗОВАТЬ ПРЕДМЕТ"
+                                            Command="{Binding UseSelectedItemCommand}" Style="{StaticResource UTMenuButton}"
+                                            FontSize="12" Padding="8,5" Margin="0,8,0,0"/>
+
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Top" Text="ИНВЕНТАРЬ" FontFamily="{StaticResource PixelFont}"
+                                                   FontSize="13" FontWeight="Bold" Foreground="#00FFFF" Margin="0,0,0,5"/>
+                                        <ListBox ItemsSource="{Binding Inventory}" SelectedItem="{Binding SelectedInventoryItem}"
+                                                 MouseDoubleClick="InventoryListBox_MouseDoubleClick"
+                                                 Background="#08080C" BorderBrush="#444444" Foreground="#FFFFFF">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type models:InventoryItem}">
+                                                    <DockPanel Margin="2,2">
+                                                        <TextBlock Text="{Binding Name}" FontFamily="{StaticResource PixelFont}" FontSize="12" FontWeight="Bold" Foreground="#FFFF00"/>
+                                                        <TextBlock Text="{Binding Quantity, StringFormat=x{0}}" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                                                   FontFamily="{StaticResource PixelFont}" FontSize="12" Foreground="#FFFFFF" Margin="8,0,0,0"/>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </DockPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- ПРАВАЯ КОЛОНКА: ТОЛЬКО ДОСТИЖЕНИЯ -->
+                            <Border Grid.Column="1" BorderBrush="#FFFFFF" BorderThickness="2" Padding="12">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Text="ДОСТИЖЕНИЯ" FontFamily="{StaticResource PixelFont}"
+                                               FontSize="13" FontWeight="Bold" Foreground="#00FFFF" Margin="0,0,0,8"/>
+                                    <ListBox ItemsSource="{Binding Achievements}"
+                                             MouseDoubleClick="AchievementsListBox_MouseDoubleClick"
+                                             Background="#08080C" BorderBrush="#444444" Foreground="#FFFFFF">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type models:Achievement}">
+                                                <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="13" Margin="2,3" Foreground="#FFFF00">
+                                                    <Run Text="{Binding StatusMarker, Mode=OneWay}"/>
+                                                    <Run Text=" "/>
+                                                    <Run Text="{Binding Title}"/>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Border>
+        </Grid>
+
+        <!-- ЭКРАН 5: ПОРАЖЕНИЕ (ПРОСТО ТЁМНЫЙ ЭКРАН) -->
+        <Grid Background="#000000"
+              Visibility="{Binding IsGameOver, Converter={StaticResource BoolToVis}}">
+            <Button Content="Очнуться в White Nook"
+                    Command="{Binding RespawnAfterGameOverCommand}"
+                    Style="{StaticResource UTStartChoiceButton}"
+                    Foreground="#666666"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,48"/>
+        </Grid>
+
+        <!-- ЭКРАН 6: ФИНАЛ -->
+        <Grid Background="#000000"
+              Visibility="{Binding IsVictory, Converter={StaticResource BoolToVis}}">
+            <Border BorderBrush="#FFFF00" BorderThickness="4" Background="#000000" Padding="36"
+                    VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="660">
+                <StackPanel>
+                    <TextBlock Text="★ ПРОБУЖДЕНИЕ ★" FontFamily="{StaticResource PixelFont}" FontSize="40" FontWeight="Bold"
+                               Foreground="#FFFF00" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding VictorySummary}" FontFamily="{StaticResource PixelFont}"
+                               FontSize="17" Foreground="#FFFFFF" TextWrapping="Wrap" TextAlignment="Center" Margin="0,20,0,26"/>
+                    <Button Content="В МЕНЮ" Command="{Binding CloseVictoryOverlayCommand}"
+                            Style="{StaticResource UTActionButton}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
