@@ -24,7 +24,7 @@ dotnet build
 dotnet run
 ```
 
-## 3. Публикация в единый исполняемый файл (п. 4.6 ТЗ)
+## 3. Публикация в единый исполняемый файл
 ```bash
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
 ```
