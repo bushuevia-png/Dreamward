@@ -8,11 +8,6 @@ using Dreamward.Models;
 
 namespace Dreamward.Services;
 
-/// <summary>
-/// Автономный звуковой движок (8-битные SFX + фоновая музыка для 5 локаций).
-/// Использует WPF MediaPlayer с генерацией WAV во временную папку — музыка и звуки
-/// текста/шагов воспроизводятся одновременно без внешних файлов.
-/// </summary>
 public static class SoundService
 {
     private const int SampleRate = 22050;
@@ -109,7 +104,7 @@ public static class SoundService
             }
             catch
             {
-                // Безопасное игнорирование в среде без аудиодрайвера (автотесты)
+
             }
         });
     }
@@ -208,37 +203,30 @@ public static class SoundService
 
     private enum WaveType { Square, Triangle, Sine }
 
-    /// <summary>
-    /// Генерирует атмосферные зацикленные мелодии в духе OMORI для каждой из 5 локаций.
-    /// </summary>
     private static byte[] GenerateLocationMusic(LocationType location)
     {
         (double[] notes, double tempoSec, WaveType wave, double vol) = location switch
         {
-            // White Nook: тихий, минималистичный, слегка отстранённый гул / колыбельная
+
             LocationType.WhiteNook => (
                 new[] { 261.63, 0, 329.63, 0, 293.66, 0, 246.94, 0, 261.63, 0, 0, 0, 196.00, 0, 0, 0 },
                 0.38, WaveType.Sine, 0.22),
 
-            // Paper Forest: лёгкая воздушная мелодия в духе Headspace
             LocationType.PaperForest => (
                 new[] { 392.00, 440.00, 493.88, 587.33, 523.25, 493.88, 440.00, 392.00,
                         329.63, 392.00, 440.00, 523.25, 493.88, 440.00, 392.00, 0 },
                 0.28, WaveType.Triangle, 0.20),
 
-            // Sugar Beach: мягкая тёплая пентатоника
             LocationType.SugarBeach => (
                 new[] { 523.25, 0, 659.25, 587.33, 523.25, 440.00, 392.00, 0,
                         440.00, 523.25, 587.33, 659.25, 587.33, 0, 523.25, 0 },
                 0.26, WaveType.Sine, 0.20),
 
-            // Toy Parking: задумчивая низкая мелодия
             LocationType.ToyParking => (
                 new[] { 220.00, 261.63, 246.94, 220.00, 196.00, 0, 220.00, 246.94,
                         261.63, 220.00, 196.00, 164.81, 196.00, 0, 0, 0 },
                 0.32, WaveType.Triangle, 0.20),
 
-            // Shadow Castle: напряжённая готическая тема в миноре
             LocationType.ShadowCastle => (
                 new[] { 146.83, 174.61, 220.00, 207.65, 196.00, 174.61, 164.81, 0,
                         146.83, 164.81, 174.61, 220.00, 233.08, 220.00, 174.61, 0 },
@@ -263,7 +251,7 @@ public static class SoundService
 
                 double t = (double)i / SampleRate;
                 double progress = (double)i / perNote;
-                // Мягкая атака и затухание, чтобы не было щелчков на стыках нот
+
                 double attack = Math.Min(1.0, progress * 12.0);
                 double release = Math.Min(1.0, (1.0 - progress) * 4.5);
                 double env = attack * release;
@@ -276,7 +264,6 @@ public static class SoundService
                     _ => Math.Sin(phase)
                 };
 
-                // Лёгкий басовый подтон на сильную долю
                 double pad = 0.25 * Math.Sin(Math.PI * freq * t);
                 pcm[n * perNote + i] = (short)((sample * 0.8 + pad) * env * vol * short.MaxValue);
             }

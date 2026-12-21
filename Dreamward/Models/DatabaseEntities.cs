@@ -8,9 +8,9 @@ namespace Dreamward.Models;
 
 public enum FearState
 {
-    Stable = 0,   // 0–30%
-    Anxiety = 1,  // 31–70%
-    Panic = 2     // 71–100%
+    Stable = 0,
+    Anxiety = 1,
+    Panic = 2
 }
 
 public enum ItemCategory

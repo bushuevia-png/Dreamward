@@ -84,10 +84,6 @@ public partial class EnemyModel : ObservableObject
     };
 }
 
-/// <summary>
-/// Интерактивный объект или подвижный НПС/враг на карте.
-/// Поддерживает патрулирование и преследование игрока при приближении.
-/// </summary>
 public partial class WorldObject : ObservableObject
 {
     public string Id { get; init; } = string.Empty;

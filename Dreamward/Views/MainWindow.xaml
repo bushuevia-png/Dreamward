@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="clr-namespace:Dreamward.Models"
         xmlns:conv="clr-namespace:Dreamward.Converters"
-        Title="Dreamward (Somnium)"
+        Title="Dreamward"
         Width="1280" Height="720" MinWidth="1024" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="#000000" Foreground="#FFFFFF"
@@ -105,7 +105,7 @@
     </Window.Resources>
 
     <Grid>
-        <!-- ЭКРАН 1: СТАРТОВОЕ МЕНЮ -->
+
         <Grid Background="#000000"
               Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=StartMenu}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="590">
@@ -129,6 +129,7 @@
                 <Button Content="Начало игры" Command="{Binding OpenNamePromptCommand}"
                         Style="{StaticResource UTStartChoiceButton}" Foreground="#FFFF00" Margin="20,0,0,8"/>
                 <Button Content="Продолжить" Command="{Binding ContinueFromMenuCommand}"
+                        Visibility="{Binding HasSaveSlot, Converter={StaticResource BoolToVis}}"
                         Style="{StaticResource UTStartChoiceButton}" Margin="20,0,0,8"/>
                 <Button Content="Статистика" Command="{Binding OpenStatsCommand}"
                         Style="{StaticResource UTStartChoiceButton}" Margin="20,0,0,8"/>
@@ -140,12 +141,11 @@
                        FontFamily="{StaticResource PixelFont}" FontSize="20" FontWeight="Bold"
                        Foreground="#FFFF00" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="24,18,0,0"/>
 
-            <TextBlock Text="DREAMWARD (SOMNIUM) V1.0  (C) БУШУЕВ И. А., ГРУППА 2407Г2"
+            <TextBlock Text="DREAMWARD V1.0  (C) БУШУЕВ И. А., ГРУППА 2407Г2"
                        FontFamily="{StaticResource PixelFont}" FontSize="13" Foreground="#666666"
                        VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,18"/>
         </Grid>
 
-        <!-- ЭКРАН 2: ВВОД ИМЕНИ ГЕРОЯ -->
         <Grid Background="#000000"
               Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=NameInput}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="540">
@@ -171,7 +171,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- ЭКРАН 3: НАСТРОЙКИ -->
         <Grid Background="#000000"
               Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Settings}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="640">
@@ -221,8 +220,6 @@
             </StackPanel>
         </Grid>
 
-
-        <!-- ЭКРАН 3.5: СТАТИСТИКА -->
         <Grid Background="#000000"
               Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Stats}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="640">
@@ -271,30 +268,26 @@
             </StackPanel>
         </Grid>
 
-        <!-- ЭКРАН 4: ЧИСТЫЙ ИГРОВОЙ ЭКРАН БЕЗ ЛИШНЕГО ИНТЕРФЕЙСА -->
         <Grid x:Name="GameViewport" Background="#000000"
               Visibility="{Binding ScreenState, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=Playing}">
             <Grid.RenderTransform>
                 <TranslateTransform x:Name="CameraDropTransform" Y="0"/>
             </Grid.RenderTransform>
 
-            <!-- Игровой экран масштабируется по центру -->
             <Viewbox Stretch="Uniform" Margin="24">
                 <Border Width="880" Height="420" BorderBrush="#FFFFFF" BorderThickness="3" Background="#000000" ClipToBounds="True">
                     <Grid>
-                        <!-- 4A. РЕЖИМ ИССЛЕДОВАНИЯ (CANVAS 880x420) -->
+
                         <Grid Visibility="{Binding IsInBattle, Converter={StaticResource InverseBoolToVis}}">
                             <Canvas x:Name="WorldCanvas" Width="880" Height="420"
                                     Background="{Binding CurrentRoom.BackgroundHex}" ClipToBounds="True">
 
-                                <!-- Оформление пола: White Nook -->
                                 <Grid Width="880" Height="420"
                                       Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=white_nook}">
                                     <Border Margin="18" Background="#ECECEF" BorderBrush="#FFFFFF" BorderThickness="4"/>
                                     <Ellipse Width="220" Height="64" Fill="#D2D4DC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Grid>
 
-                                <!-- Оформление пола: Paper Forest -->
                                 <Grid Width="880" Height="420"
                                       Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=paper_forest}">
                                     <Rectangle Width="880" Height="420">
@@ -317,14 +310,12 @@
                                     <Line X1="788" Y1="0" X2="788" Y2="420" Stroke="#882838" StrokeThickness="2"/>
                                 </Grid>
 
-                                <!-- Оформление пола: Sugar Beach -->
                                 <Grid Width="880" Height="420"
                                       Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=sugar_beach}">
                                     <Ellipse Canvas.Left="180" Canvas.Top="170" Width="190" Height="70" Fill="#1E4B5A" Stroke="#40E8F0" StrokeThickness="2"/>
                                     <Ellipse Canvas.Left="510" Canvas.Top="240" Width="170" Height="60" Fill="#1E4B5A" Stroke="#40E8F0" StrokeThickness="2"/>
                                 </Grid>
 
-                                <!-- Оформление пола: Toy Parking -->
                                 <Grid Width="880" Height="420"
                                       Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=toy_parking}">
                                     <Line X1="30" Y1="210" X2="850" Y2="210" Stroke="#D4A328" StrokeThickness="3" StrokeDashArray="10 8"/>
@@ -333,19 +324,16 @@
                                     <Line X1="660" Y1="24" X2="660" Y2="115" Stroke="#6C7589" StrokeThickness="2"/>
                                 </Grid>
 
-                                <!-- Оформление пола: Shadow Castle -->
                                 <Grid Width="880" Height="420"
                                       Visibility="{Binding FloorPatternKey, Converter={StaticResource EnumEqualsToVis}, ConverterParameter=shadow_castle}">
                                     <Border Margin="0,155" Height="110" Background="#1D0E33" BorderBrush="#9C42F5" BorderThickness="0,3,0,3"/>
                                 </Grid>
 
-                                <!-- Индикаторы проходов -->
                                 <TextBlock Canvas.Left="14" Canvas.Top="192" Text="◀" FontSize="24" Foreground="#FFFF00" Opacity="0.7"
                                            Visibility="{Binding HasPrevRoom, Converter={StaticResource BoolToVis}}"/>
                                 <TextBlock Canvas.Left="846" Canvas.Top="192" Text="▶" FontSize="24" Foreground="#FFFF00" Opacity="0.7"
                                            Visibility="{Binding HasNextRoom, Converter={StaticResource BoolToVis}}"/>
 
-                                <!-- Объекты, декорации и подвижные враги -->
                                 <ItemsControl ItemsSource="{Binding CurrentRoomObjects}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -383,7 +371,6 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
 
-                                <!-- ГЛАВНЫЙ ГЕРОЙ (Чиби-спрайт в 4 направлениях) -->
                                 <Image Canvas.Left="{Binding PlayerX}" Canvas.Top="{Binding PlayerY}"
                                        Width="40" Height="46"
                                        RenderOptions.BitmapScalingMode="NearestNeighbor"
@@ -397,7 +384,6 @@
                                 </Image>
                             </Canvas>
 
-                            <!-- Всплывающая подсказка действия [E / ENTER] -->
                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,10"
                                     Background="#DD000000" BorderBrush="#FFFF00" BorderThickness="2" Padding="10,3"
                                     Visibility="{Binding NearbyPrompt, Converter={StaticResource StringNotEmptyToVis}}">
@@ -405,7 +391,6 @@
                                            FontSize="13" FontWeight="Bold" Foreground="#FFFF00"/>
                             </Border>
 
-                            <!-- OMORI-стиль: Баннер названия локации при первом входе (печатается по буквам) -->
                             <Border x:Name="LocationBannerBorder"
                                     VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,24,0,0"
                                     Background="#CC000000" BorderBrush="#FFFFFF" BorderThickness="2" Padding="24,8"
@@ -416,7 +401,6 @@
                             </Border>
                         </Grid>
 
-                        <!-- 4B. ЭКРАН ПОШАГОВОГО БОЯ (UNDERTALE BATTLE OVERLAY) -->
                         <Grid Background="#000000" Visibility="{Binding IsInBattle, Converter={StaticResource BoolToVis}}" Margin="16">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -479,7 +463,6 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <!-- Компактный статус игрока в углу экрана боя -->
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0" Width="155">
                                     <TextBlock Text="{Binding HeroName}" FontFamily="{StaticResource PixelFont}" FontSize="14" FontWeight="Bold" Foreground="#FFFF00"/>
                                     <TextBlock FontFamily="{StaticResource PixelFont}" FontSize="12" Foreground="#FFFFFF" Margin="0,3,0,0">
@@ -585,13 +568,11 @@
                             </UniformGrid>
                         </Grid>
 
-                        <!-- Слой затемнения переходов -->
                         <Border x:Name="FadeOverlay" Background="#000000" Opacity="0" IsHitTestVisible="False"/>
                     </Grid>
                 </Border>
             </Viewbox>
 
-            <!-- ДИАЛОГОВОЕ ОКНО: появляется ТОЛЬКО когда нужно вывести текст -->
             <Border VerticalAlignment="Bottom" HorizontalAlignment="Center"
                     Width="920" MinHeight="110" MaxHeight="160"
                     Margin="0,0,0,34" Padding="22,16"
@@ -606,8 +587,6 @@
                 </DockPanel>
             </Border>
 
-
-            <!-- ОКНО СОХРАНЕНИЯ В СТИЛЕ UNDERTALE (Название локации + Сохранить / Вернуться) -->
             <Border VerticalAlignment="Center" HorizontalAlignment="Center"
                     Width="520" Padding="28,22"
                     Background="#F8000000" BorderBrush="#FFFFFF" BorderThickness="4"
@@ -630,7 +609,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- ОВЕРЛЕЙ МЕНЮ (ПО КЛАВИШЕ C ИЛИ TAB): Статус, Инвентарь и Достижения -->
             <Border Background="#CC000000"
                     Visibility="{Binding IsDbModalOpen, Converter={StaticResource BoolToVis}}" Padding="24">
                 <Border Background="#000000" BorderBrush="#FFFFFF" BorderThickness="3" Padding="16"
@@ -658,7 +636,6 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- ЛЕВАЯ КОЛОНКА: СТАТУС И ИНВЕНТАРЬ -->
                             <Border Grid.Column="0" BorderBrush="#FFFFFF" BorderThickness="2" Padding="12" Margin="0,0,10,0">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -746,7 +723,6 @@
                                 </DockPanel>
                             </Border>
 
-                            <!-- ПРАВАЯ КОЛОНКА: ТОЛЬКО ДОСТИЖЕНИЯ -->
                             <Border Grid.Column="1" BorderBrush="#FFFFFF" BorderThickness="2" Padding="12">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top" Text="ДОСТИЖЕНИЯ" FontFamily="{StaticResource PixelFont}"
@@ -772,7 +748,6 @@
             </Border>
         </Grid>
 
-        <!-- ЭКРАН 5: ПОРАЖЕНИЕ (ПРОСТО ТЁМНЫЙ ЭКРАН) -->
         <Grid Background="#000000"
               Visibility="{Binding IsGameOver, Converter={StaticResource BoolToVis}}">
             <Button Content="Очнуться в White Nook"
@@ -784,7 +759,6 @@
                     Margin="0,0,0,48"/>
         </Grid>
 
-        <!-- ЭКРАН 6: ФИНАЛ -->
         <Grid Background="#000000"
               Visibility="{Binding IsVictory, Converter={StaticResource BoolToVis}}">
             <Border BorderBrush="#FFFF00" BorderThickness="4" Background="#000000" Padding="36"

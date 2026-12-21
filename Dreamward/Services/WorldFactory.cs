@@ -5,10 +5,6 @@ using Dreamward.Models;
 
 namespace Dreamward.Services;
 
-/// <summary>
-/// Фабрика мира «Dreamward (Somnium)»: 5 локаций, 15 комнат,
-/// случайная генерация врагов и предметов на локациях, пиксельное оформление окружения.
-/// </summary>
 public static class WorldFactory
 {
     public static Dictionary<string, RoomData> CreateWorld(Random? rng = null)
@@ -17,9 +13,7 @@ public static class WorldFactory
 
         var rooms = new Dictionary<string, RoomData>
         {
-            // =========================================================================
-            // 1. WHITE NOOK (Лобби — Белый покой, 1 зацикленная комната без врагов)
-            // =========================================================================
+
             ["white_nook_1"] = new RoomData
             {
                 Id = "white_nook_1",
@@ -71,9 +65,6 @@ public static class WorldFactory
                 }
             },
 
-            // =========================================================================
-            // 2. PAPER FOREST (Лес Бумажных Деревьев, 3 комнаты)
-            // =========================================================================
             ["paper_forest_1"] = new RoomData
             {
                 Id = "paper_forest_1",
@@ -125,9 +116,6 @@ public static class WorldFactory
                 }
             },
 
-            // =========================================================================
-            // 3. SUGAR BEACH (Пляж из Сахара, 3 комнаты)
-            // =========================================================================
             ["sugar_beach_1"] = new RoomData
             {
                 Id = "sugar_beach_1",
@@ -177,9 +165,6 @@ public static class WorldFactory
                 }
             },
 
-            // =========================================================================
-            // 4. TOY PARKING (Заброшенная Парковка Игрушек, 4 комнаты)
-            // =========================================================================
             ["toy_parking_1"] = new RoomData
             {
                 Id = "toy_parking_1",
@@ -243,9 +228,6 @@ public static class WorldFactory
                 }
             },
 
-            // =========================================================================
-            // 5. SHADOW CASTLE (Замок Ночной Тени, 4 комнаты + Финальный Босс)
-            // =========================================================================
             ["shadow_castle_1"] = new RoomData
             {
                 Id = "shadow_castle_1",
@@ -336,8 +318,6 @@ public static class WorldFactory
             }
         };
 
-        // Процедурная генерация случайного количества врагов (1-3) и предметов (0-2)
-        // во всех боевых комнатах (кроме стартовой White Nook и тронного зала босса).
         foreach (var room in rooms.Values)
         {
             if (room.Location == LocationType.WhiteNook || room.Id == "shadow_castle_4")
@@ -353,7 +333,7 @@ public static class WorldFactory
     {
         var occupied = new List<Rect>
         {
-            // Зона появления игрока у левого и правого проходов
+
             new(0, 120, 140, 180),
             new(740, 120, 140, 180)
         };
@@ -363,7 +343,6 @@ public static class WorldFactory
             occupied.Add(new Rect(existing.X - 24, existing.Y - 24, existing.Width + 48, existing.Height + 48));
         }
 
-        // 1. Случайное количество врагов от 1 до 3
         int enemyCount = rng.Next(1, 4);
         var enemyPool = GetEnemyPoolForLocation(room.Location);
 
@@ -399,7 +378,6 @@ public static class WorldFactory
             });
         }
 
-        // 2. Случайное количество предметов/сундуков от 0 до 2
         int lootCount = rng.Next(0, 3);
         var lootPool = GetLootPool();
 

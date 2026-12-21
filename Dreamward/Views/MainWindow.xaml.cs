@@ -111,7 +111,6 @@ public partial class MainWindow : Window
             char ch = _fullDialogTarget[_typewriterIndex - 1];
             DialogTextBlock.Text = _fullDialogTarget[.._typewriterIndex];
 
-            // Звук печати текста как в Undertale (пропускаем пробелы)
             if (!char.IsWhiteSpace(ch) && _typewriterIndex % 2 == 1)
             {
                 SoundService.PlayTextBlip();
@@ -169,10 +168,6 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>
-    /// Вступление в стиле OMORI: после ввода имени экран проявляется из темноты
-    /// и плавно опускается к нашему персонажу.
-    /// </summary>
     private async Task PlayIntroDropAsync()
     {
         CameraDropTransform.Y = -220;
@@ -374,7 +369,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Если открыто окно сохранения — Enter сохраняет, Esc закрывает
         if (_viewModel.IsSavePromptVisible)
         {
             if (e.Key is Key.E or Key.Enter)
@@ -392,7 +386,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Если открыто диалоговое окно — Enter / E / Space сначала допечатывает текст, затем закрывает окно
         if (_viewModel.IsDialogVisible)
         {
             if (e.Key is Key.E or Key.Enter or Key.Space or Key.Escape)
@@ -411,7 +404,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Открытие/закрытие меню статуса, инвентаря и сохранения по C или TAB
         if (e.Key is Key.C or Key.Tab)
         {
             SoundService.PlayMenuMove();

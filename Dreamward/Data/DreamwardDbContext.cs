@@ -45,19 +45,6 @@ public class DreamwardDbContext : DbContext
                 PlayerProfiles.Add(new PlayerProfile { PlayerName = "Шторм" });
             }
 
-            if (!SaveSlots.Any())
-            {
-                SaveSlots.Add(new SaveSlot
-                {
-                    SlotId = 1,
-                    HeroName = "Шторм",
-                    LocationId = "white_nook_1",
-                    LocationTitle = "White Nook — Белый покой",
-                    PlayerX = 420,
-                    PlayerY = 195
-                });
-            }
-
             if (!PlaythroughStats.Any())
             {
                 PlaythroughStats.Add(new PlaythroughStats { Id = 1 });

@@ -41,9 +41,9 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<Achievement> Achievements { get; } = new();
     public ObservableCollection<HighScoreRecord> HighScores { get; } = new();
 
-    // --- Экран запуска, ввод имени героя и настройки ---
     [ObservableProperty] private GameScreenState _screenState = GameScreenState.StartMenu;
-    [ObservableProperty] private int _startMenuIndex; // 0 = Начать игру, 1 = Продолжить, 2 = Настройки
+    [ObservableProperty] private int _startMenuIndex;
+    [ObservableProperty] private bool _hasSaveSlot;
     [ObservableProperty] private string _heroNameInput = "Шторм";
     [ObservableProperty] private string _heroName = "Шторм";
 
@@ -204,10 +204,6 @@ public partial class MainViewModel : ObservableObject
         SelectedInventoryItem = Inventory.FirstOrDefault();
     }
 
-    // =========================================================================
-    // СТАРТОВОЕ МЕНЮ, ВВОД ИМЕНИ ГЕРОЯ И НАСТРОЙКИ
-    // =========================================================================
-
     [RelayCommand]
     public void OpenNamePrompt()
     {
@@ -285,6 +281,7 @@ public partial class MainViewModel : ObservableObject
         IsSavePromptVisible = false;
         IsLocationBannerVisible = false;
         SoundService.StopMusic();
+        RefreshDatabaseViews();
         ScreenState = GameScreenState.StartMenu;
     }
 
@@ -338,10 +335,6 @@ public partial class MainViewModel : ObservableObject
         string status = achievement.IsUnlocked ? "Получено" : "Не получено";
         MenuDescriptionText = $"{achievement.Title} ({status}): {achievement.Description}";
     }
-
-    // =========================================================================
-    // ПЕРЕМЕЩЕНИЕ ИГРОКА И ЖИВЫЕ ПАТРУЛИРУЮЩИЕ ВРАГИ (АГРО / ПОГОНЯ)
-    // =========================================================================
 
     public async Task MovePlayerAsync(double dx, double dy)
     {
@@ -414,7 +407,6 @@ public partial class MainViewModel : ObservableObject
             nextY = Math.Clamp(nextY, 12, CanvasHeight - PlayerSize - 12);
         }
 
-        // Проверка столкновения с твёрдыми декорациями (деревья, машины, витражи)
         Rect candidateRect = new(nextX + 4, nextY + 12, PlayerSize - 8, PlayerSize - 14);
         bool blocked = CurrentRoomObjects.Any(o => o.IsSolidObstacle &&
             candidateRect.IntersectsWith(new Rect(o.X + 6, o.Y + 14, Math.Max(8, o.Width - 12), Math.Max(8, o.Height - 16))));
@@ -428,10 +420,6 @@ public partial class MainViewModel : ObservableObject
         UpdateNearbyPrompt();
         CheckEnemyEncounterCollision();
     }
-
-    /// <summary>
-    /// Тик искусственного интеллекта НПС/врагов: патрулирование и атака при приближении игрока.
-    /// </summary>
 
     public void ShowDialog(string message)
     {
@@ -501,7 +489,7 @@ public partial class MainViewModel : ObservableObject
 
             if (dist <= obj.AggroRadius && dist > 1.0)
             {
-                // Режим преследования: враг заметил игрока (!) и движется к нему
+
                 if (!obj.IsChasing) SoundService.PlayAlert();
                 obj.IsChasing = true;
                 double chaseSpeed = obj.MoveSpeed * 1.45;
@@ -514,7 +502,7 @@ public partial class MainViewModel : ObservableObject
             }
             else
             {
-                // Спокойное патрулирование вокруг домашней точки
+
                 obj.IsChasing = false;
                 double nextX = obj.X + obj.DirX * obj.MoveSpeed;
                 double nextY = obj.Y + obj.DirY * obj.MoveSpeed;
@@ -704,10 +692,6 @@ public partial class MainViewModel : ObservableObject
         }
         UpdateNearbyPrompt();
     }
-
-    // =========================================================================
-    // ПОШАГОВАЯ БОЕВАЯ СИСТЕМА
-    // =========================================================================
 
     public void StartBattle(EnemyModel template)
     {
@@ -1063,10 +1047,6 @@ public partial class MainViewModel : ObservableObject
         BackToStartMenu();
     }
 
-    // =========================================================================
-    // СОХРАНЕНИЯ, ДОСТИЖЕНИЯ И РЕКОРДЫ
-    // =========================================================================
-
     [RelayCommand]
     private void ToggleDbModal()
     {
@@ -1310,6 +1290,7 @@ public partial class MainViewModel : ObservableObject
 
         SaveSlots.Clear();
         foreach (var s in _dataService.GetAllSlots()) SaveSlots.Add(s);
+        HasSaveSlot = SaveSlots.Any(s => s.SlotId == 1);
 
         Achievements.Clear();
         foreach (var a in _dataService.GetAchievements()) Achievements.Add(a);

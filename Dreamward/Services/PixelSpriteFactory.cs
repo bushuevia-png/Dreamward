@@ -7,10 +7,6 @@ using System.Windows.Media.Imaging;
 
 namespace Dreamward.Services;
 
-/// <summary>
-/// Процедурный генератор пиксельной графики (16x16 и 24x24) в стиле Undertale / OMORI.
-/// Использует WriteableBitmap без внешних PNG-файлов для 100% автономности сборки.
-/// </summary>
 public static class PixelSpriteFactory
 {
     private static readonly ConcurrentDictionary<string, ImageSource> Cache = new();
@@ -18,28 +14,28 @@ public static class PixelSpriteFactory
     private static readonly Dictionary<char, Color> Palette = new()
     {
         ['.'] = Colors.Transparent,
-        ['K'] = Color.FromRgb(12, 12, 16),      // Чёрный контур
-        ['W'] = Color.FromRgb(250, 250, 252),   // Чистый белый
-        ['G'] = Color.FromRgb(150, 158, 172),   // Серый металл/асфальт
-        ['D'] = Color.FromRgb(65, 70, 84),      // Тёмно-серый
-        ['S'] = Color.FromRgb(255, 214, 170),   // Кожа персонажа
-        ['H'] = Color.FromRgb(58, 38, 28),      // Тёмные волосы
-        ['B'] = Color.FromRgb(56, 118, 214),    // Синий свитер
-        ['M'] = Color.FromRgb(186, 85, 211),    // Сиреневая полоска свитера
-        ['P'] = Color.FromRgb(42, 48, 86),      // Штаны
-        ['R'] = Color.FromRgb(235, 45, 58),     // Красный (ТВ, будильник, душа)
-        ['O'] = Color.FromRgb(255, 165, 36),    // Оранжевый / карамель / дерево
-        ['Y'] = Color.FromRgb(255, 242, 40),    // Ярко-жёлтый (Save / батарейка)
-        ['C'] = Color.FromRgb(64, 232, 240),    // Голубой / лимонад / стекло
-        ['E'] = Color.FromRgb(62, 214, 114),    // Изумрудный / листва
-        ['V'] = Color.FromRgb(156, 66, 245),    // Фиолетовый / Тень / Витраж
-        ['F'] = Color.FromRgb(255, 118, 178),   // Розовый желейный медведь
-        ['T'] = Color.FromRgb(138, 86, 46),     // Коричневый (медвежонок / сундук)
+        ['K'] = Color.FromRgb(12, 12, 16),
+        ['W'] = Color.FromRgb(250, 250, 252),
+        ['G'] = Color.FromRgb(150, 158, 172),
+        ['D'] = Color.FromRgb(65, 70, 84),
+        ['S'] = Color.FromRgb(255, 214, 170),
+        ['H'] = Color.FromRgb(58, 38, 28),
+        ['B'] = Color.FromRgb(56, 118, 214),
+        ['M'] = Color.FromRgb(186, 85, 211),
+        ['P'] = Color.FromRgb(42, 48, 86),
+        ['R'] = Color.FromRgb(235, 45, 58),
+        ['O'] = Color.FromRgb(255, 165, 36),
+        ['Y'] = Color.FromRgb(255, 242, 40),
+        ['C'] = Color.FromRgb(64, 232, 240),
+        ['E'] = Color.FromRgb(62, 214, 114),
+        ['V'] = Color.FromRgb(156, 66, 245),
+        ['F'] = Color.FromRgb(255, 118, 178),
+        ['T'] = Color.FromRgb(138, 86, 46),
     };
 
     private static readonly Dictionary<string, string[]> Sprites = new()
     {
-        // Чиби-герой (вниз / лицом к камере)
+
         ["hero_down_idle"] = new[]
         {
             "....KKKKKKKK....",
@@ -103,7 +99,7 @@ public static class PixelSpriteFactory
             "...KSSK...KSSK..",
             "...KKKK...KKKK.."
         },
-        // Чиби-герой (вверх / спиной)
+
         ["hero_up_idle"] = new[]
         {
             "....KKKKKKKK....",
@@ -167,7 +163,7 @@ public static class PixelSpriteFactory
             "...KSSK...KSSK..",
             "...KKKK...KKKK.."
         },
-        // Чиби-герой (вправо; для влево отражается по горизонтали)
+
         ["hero_side_idle"] = new[]
         {
             "....KKKKKKKK....",
@@ -231,7 +227,7 @@ public static class PixelSpriteFactory
             ".....KSSKSSK....",
             ".....KKKKKKK...."
         },
-        // Барьер в стиле Undertale (вместо Белой двери)
+
         ["barrier"] = new[]
         {
             "..WW..WWWW..WW..",
@@ -253,7 +249,7 @@ public static class PixelSpriteFactory
             "..WW..WWWW..WW..",
             "..WW..WWWW..WW.."
         },
-        // Красный телевизор (SavePoint в White Nook)
+
         ["tv_save"] = new[]
         {
             "..KK........KK..",
@@ -273,7 +269,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Светящийся гриб / маяк / осколок (SavePoint)
+
         ["save_star"] = new[]
         {
             ".......KK.......",
@@ -293,7 +289,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Старый блокнот
+
         ["notebook"] = new[]
         {
             "...KKKKKKKKKK...",
@@ -313,7 +309,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Сломанный плеер
+
         ["player_device"] = new[]
         {
             "....KKKKKKKK....",
@@ -333,7 +329,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Белая дверь
+
         ["white_door"] = new[]
         {
             "...KKKKKKKKKK...",
@@ -353,7 +349,7 @@ public static class PixelSpriteFactory
             "..KWWWWWWWWWWK..",
             "..KKKKKKKKKKKK.."
         },
-        // Сундук / коробка
+
         ["chest"] = new[]
         {
             "................",
@@ -373,7 +369,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Дерево оригами (декор)
+
         ["paper_tree"] = new[]
         {
             ".......KK.......",
@@ -393,7 +389,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Леденцовая пальма (декор пляжа)
+
         ["sugar_palm"] = new[]
         {
             "..KKKK....KKKK..",
@@ -413,7 +409,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Сломанная машинка (декор парковки)
+
         ["toy_car"] = new[]
         {
             "................",
@@ -433,7 +429,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Готический витраж (декор замка)
+
         ["stained_glass"] = new[]
         {
             ".....KKKKKK.....",
@@ -453,7 +449,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 1: Забытый Будильник
+
         ["alarm"] = new[]
         {
             ".KKKK......KKKK.",
@@ -473,7 +469,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 2: Шуршащий Лист
+
         ["paper_leaf"] = new[]
         {
             "...KKKKKKKKKK...",
@@ -493,7 +489,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 3: Грустный Желейный Медведь
+
         ["jelly_bear"] = new[]
         {
             "..KKK......KKK..",
@@ -513,7 +509,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 4: Разбитая Ракушка
+
         ["broken_shell"] = new[]
         {
             "....KKKKKKKK....",
@@ -533,7 +529,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 5: Заводной Рыцарь
+
         ["clockwork_knight"] = new[]
         {
             "......KKKK......",
@@ -553,7 +549,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 6: Потерянная Батарейка
+
         ["battery"] = new[]
         {
             ".....KKKKKK.....",
@@ -573,7 +569,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 7: Тень Сомнения
+
         ["shadow_doubt"] = new[]
         {
             "....KKKKKKKK....",
@@ -593,7 +589,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Враг 8: Шепчущий Бюст
+
         ["whisper_bust"] = new[]
         {
             "....KKKKKKKK....",
@@ -613,7 +609,7 @@ public static class PixelSpriteFactory
             "................",
             "................"
         },
-        // Финальный Босс: Внутренний Кошмар (Shadow Self)
+
         ["shadow_boss"] = new[]
         {
             "..KK..KKKK..KK..",
